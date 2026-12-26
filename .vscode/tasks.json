@@ -1,0 +1,20 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Java Debug: Maven Compile",
+            "type": "process",
+            "command": "${env:USERPROFILE}\\.maven\\maven-3.9.15\\bin\\mvn.cmd",
+            "args": [
+                "compile"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "build",
+            "problemMatcher": [
+                "$maven"
+            ]
+        }
+    ]
+}

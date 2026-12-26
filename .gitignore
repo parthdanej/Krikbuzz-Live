@@ -1,16 +1,3 @@
-# Dependencies and build files
-node_modules/
-target/
-dist/
-
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
-
-# Logs
-*.log
-startup-log.txt
-
-# Local IDE settings
-.vscode/
+# Test results
+frontend/test-results/
+playwright-report/

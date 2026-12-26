@@ -1,0 +1,16 @@
+com\krikbuzz\live\service\ScoreCalculatorTest.class
+com\krikbuzz\live\service\DeliveryGeneratorTest.class
+com\krikbuzz\live\HealthApiTest.class
+com\krikbuzz\live\ChatApiTest.class
+com\krikbuzz\live\WebSocketIntegrationTest.class
+com\krikbuzz\live\WebSocketIntegrationTest$TestClient.class
+com\krikbuzz\live\DatabaseConnectionTest.class
+com\krikbuzz\live\service\RedisChatRateLimiterTest.class
+com\krikbuzz\live\AuthApiTest.class
+com\krikbuzz\live\AutomaticDemoSimulationTest.class
+com\krikbuzz\live\PersistenceMappingTest.class
+com\krikbuzz\live\PredictionApiTest.class
+com\krikbuzz\live\GeminiModerationServiceTest.class
+com\krikbuzz\live\service\DeliveryGeneratorTest$ScriptedRandom.class
+com\krikbuzz\live\MatchApiTest.class
+com\krikbuzz\live\AskMatchApiTest.class
