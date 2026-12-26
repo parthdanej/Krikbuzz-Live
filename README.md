@@ -1,3 +1,4 @@
+
 # Krikbuzz Live
 
 Krikbuzz Live is a real-time cricket match application with a Spring Boot REST/WebSocket backend and a React/Vite frontend. It provides live scores, delivery commentary, fan predictions, a leaderboard, moderated chat, and database-grounded Ask the Match answers.
@@ -175,3 +176,6 @@ npm run test:e2e
 ```
 
 The E2E suite checks the backend-provided match data, live scoreboard/WebSocket connection and mobile layout, anonymous route protection, and invalid-login handling. The integration tests cover signup/login, JWT and role enforcement, stored delivery sequencing and score calculations, prediction locking/scoring/leaderboard, chat moderation and rate-limit decisions, asynchronous commentary, Ask grounding, and WebSocket broadcast/replay. Tests that require live Redis or a live Gemini key should be run with those services configured; mock-based tests do not certify external provider availability.
+=======
+# Krikbuzz-Live
+
