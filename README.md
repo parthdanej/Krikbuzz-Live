@@ -81,6 +81,103 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies `/api` and `/ws` to `http://localhost:8080`. To use another backend, copy `frontend/.env.example` to `frontend/.env.local`, configure `VITE_API_URL` and `VITE_WS_URL`, and set the backend's `FRONTEND_ORIGIN` to the frontend origin. `VITE_*` values are public.
 
+## Production deployment
+
+The existing application uses React on Vercel and Spring Boot with PostgreSQL on Render. Do not commit `.env` files or credentials.
+
+### 1. Prepare GitHub
+
+Review the files that will be committed, then push only after approval:
+
+```powershell
+git status
+git add .gitignore frontend/.gitignore frontend/vercel.json pom.xml system.properties src/main/resources/application.properties README.md .env.example
+git diff --cached --stat
+git diff --cached
+git commit -m "Prepare existing app for cloud deployment"
+git push origin main
+```
+
+If the repository's default branch has another name, replace `main` with that branch name. Do not use `git add .` until secret and build-output checks have passed.
+
+### 2. Create PostgreSQL on Render
+
+1. Sign in to Render and choose **New > PostgreSQL**.
+2. Create the database and wait until it is available.
+3. Copy the database's internal host, port, database name, username, and password.
+4. Use a JDBC URL for the Spring service:
+
+```text
+jdbc:postgresql://<internal-host>:5432/<database-name>
+```
+
+If Render supplies `postgresql://user:password@host:5432/db`, keep `<host>`, `<database-name>`, username, and password separate and use the JDBC form above. Prefer the internal connection values for the Render backend.
+
+### 3. Create the Spring Boot service on Render
+
+1. Choose **New > Web Service** and connect the GitHub repository.
+2. Set the root directory to the repository root.
+3. Use Maven or Java native build settings:
+
+```text
+Build Command: mvn clean package -DskipTests
+Start Command: java -jar target/krikbuzz-live-0.1.0-SNAPSHOT.jar
+Health Check Path: /api/health
+```
+
+4. Set these environment variables in Render:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | `jdbc:postgresql://<internal-host>:5432/<database-name>` |
+| `DATABASE_USERNAME` | Render PostgreSQL username |
+| `DB_PASSWORD` | Render PostgreSQL password |
+| `JWT_SECRET` | Generate a random secret of at least 32 bytes in Render |
+| `FRONTEND_ORIGIN` | The final Vercel URL, for example `https://your-project.vercel.app` |
+| `REDIS_URL` | Internal Redis URL, when Redis is enabled |
+| `GEMINI_API_KEY` | Gemini API key, only if live AI chat features are required |
+| `MATCH_SIMULATION_ENABLED` | `true` |
+
+The backend never needs the database credentials in source code. Add a Redis service if chat moderation and rate limiting must remain fully available; the application deliberately fails closed when Redis or Gemini moderation is unavailable.
+
+After deployment, verify:
+
+```text
+https://<render-service>.onrender.com/api/health
+```
+
+### 4. Deploy the React frontend on Vercel
+
+1. Import the same GitHub repository in Vercel.
+2. Set **Root Directory** to `frontend`.
+3. Framework preset: **Vite**.
+4. Build command: `npm run build`.
+5. Output directory: `dist`.
+6. Add these Vercel environment variables:
+
+| Variable | Value |
+|---|---|
+| `VITE_API_URL` | `https://<render-service>.onrender.com/api` |
+| `VITE_WS_URL` | `wss://<render-service>.onrender.com/ws` |
+
+Deploy and copy the resulting `https://*.vercel.app` URL.
+
+### 5. Connect CORS and WebSockets
+
+Set Render's `FRONTEND_ORIGIN` to the exact Vercel URL, then redeploy the backend. The REST API and WebSocket endpoint use the same Render origin. Never put the Gemini key or database password in a `VITE_*` variable.
+
+### 6. Public verification
+
+Test these through the Vercel URL:
+
+1. Open the home page and confirm live matches load.
+2. Check `GET /api/health` through the Render URL.
+3. Sign up and log in.
+4. Open a match and verify ball updates and WebSocket connection.
+5. Submit a prediction.
+6. Test chat and the Ask Match feature when Redis/Gemini are configured.
+7. Run `npm run build`, `npm run lint`, `npm test`, and `mvn test` before publishing source changes.
+
 ## API reference
 
 All API responses are JSON. Protected endpoints require `Authorization: Bearer <accessToken>`. Common errors include timestamp, HTTP status, message, request path, and validation details.

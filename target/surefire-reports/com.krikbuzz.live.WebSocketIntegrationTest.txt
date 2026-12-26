@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.krikbuzz.live.WebSocketIntegrationTest
--------------------------------------------------------------------------------
-Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.631 s -- in com.krikbuzz.live.WebSocketIntegrationTest
